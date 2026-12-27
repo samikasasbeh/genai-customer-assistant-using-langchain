@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="250" viewBox="0 0 900 250" role="img" aria-labelledby="title desc">
+  <title id="title">Customer assistant request workflow</title>
+  <desc id="desc">The browser sends a message and model to Flask. LangChain formats the prompt, calls watsonx, parses JSON and validates the response.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#46627b"/></marker>
+  </defs>
+  <rect width="900" height="250" rx="16" fill="#f1f5fb"/>
+  <g font-family="Arial,sans-serif" text-anchor="middle" fill="#19334f">
+    <text x="450" y="34" font-size="18" font-weight="bold">Request and response flow</text>
+    <g fill="#fff" stroke="#7993ab">
+      <rect x="18" y="83" width="135" height="75" rx="10"/>
+      <rect x="184" y="83" width="125" height="75" rx="10"/>
+      <rect x="340" y="83" width="155" height="75" rx="10" fill="#dbeafe"/>
+      <rect x="526" y="83" width="145" height="75" rx="10"/>
+      <rect x="702" y="83" width="180" height="75" rx="10"/>
+    </g>
+    <g font-size="15" font-weight="bold">
+      <text x="85" y="111">Browser</text><text x="246" y="111">Flask</text>
+      <text x="417" y="111">LangChain</text><text x="598" y="111">watsonx.ai</text>
+      <text x="792" y="111">JSON + validation</text>
+    </g>
+    <g font-size="12">
+      <text x="85" y="135">Message + model</text><text x="246" y="135">POST /generate</text>
+      <text x="417" y="135">Prompt template</text><text x="598" y="135">Selected model</text>
+      <text x="792" y="135">Parser + Pydantic</text>
+    </g>
+    <g stroke="#46627b" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M153 120H182"/><path d="M309 120H338"/><path d="M495 120H524"/><path d="M671 120H700"/>
+      <path d="M792 158V199H85V160" fill="none"/>
+    </g>
+    <text x="450" y="192" font-size="13">Validated response returned to the browser</text>
+  </g>
+</svg>

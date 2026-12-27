@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Studio | GenAI Customer Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="mark" aria-hidden="true">✦</span> Support Studio</div>
+      <button id="clear" class="quiet" type="button">Clear history</button>
+    </header>
+    <section class="intro">
+      <p class="eyebrow">CUSTOMER SUPPORT WORKSPACE</p>
+      <h1>Customer response assistant</h1>
+      <p>Draft a helpful reply, review sentiment, and identify the next support action.</p>
+      {% if demo_mode %}<p class="demo">Demo mode is on. Responses are generated locally.</p>{% endif %}
+    </section>
+    <section class="workspace" aria-label="Assistant workspace">
+      <div class="panel-head"><h2>Requests</h2><span class="badge">Structured output</span></div>
+      <div id="results" class="results" aria-live="polite">
+        <div id="empty" class="empty">
+          <strong>Start with a customer message</strong>
+          <p>Choose a model below or try the example.</p>
+          <button id="example" class="quiet" type="button">Use example message</button>
+        </div>
+      </div>
+      <form id="requestForm">
+        <label for="model">Model</label>
+        <select id="model" name="model">
+          <option value="llama">Llama</option>
+          <option value="granite" selected>Granite</option>
+          <option value="mistral">Mistral</option>
+        </select>
+        <label for="message">Customer message</label>
+        <textarea id="message" name="message" maxlength="4000" rows="3" required
+          placeholder="Describe the customer's issue..."></textarea>
+        <div class="form-footer">
+          <span>Each request is processed independently.</span>
+          <button id="submit" class="primary" type="submit">Generate response <span aria-hidden="true">→</span></button>
+        </div>
+        <p id="status" role="status" class="status"></p>
+      </form>
+    </section>
+    <footer>Flask · LangChain · IBM watsonx.ai</footer>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
