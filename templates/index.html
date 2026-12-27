@@ -3,49 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Support Studio | GenAI Customer Assistant</title>
+  <title>AI Assistant</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-  <main class="shell">
+  <div class="app">
     <header class="topbar">
-      <div class="brand"><span class="mark" aria-hidden="true">✦</span> Support Studio</div>
-      <button id="clear" class="quiet" type="button">Clear history</button>
-    </header>
-    <section class="intro">
-      <p class="eyebrow">CUSTOMER SUPPORT WORKSPACE</p>
-      <h1>Customer response assistant</h1>
-      <p>Draft a helpful reply, review sentiment, and identify the next support action.</p>
-      {% if demo_mode %}<p class="demo">Demo mode is on. Responses are generated locally.</p>{% endif %}
-    </section>
-    <section class="workspace" aria-label="Assistant workspace">
-      <div class="panel-head"><h2>Requests</h2><span class="badge">Structured output</span></div>
-      <div id="results" class="results" aria-live="polite">
-        <div id="empty" class="empty">
-          <strong>Start with a customer message</strong>
-          <p>Choose a model below or try the example.</p>
-          <button id="example" class="quiet" type="button">Use example message</button>
-        </div>
+      <div class="header-inner">
+        <h1>AI Assistant</h1>
+        <button id="clear" class="clear" type="button" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg>
+          Clear Chat
+        </button>
       </div>
-      <form id="requestForm">
-        <label for="model">Model</label>
-        <select id="model" name="model">
-          <option value="llama">Llama</option>
-          <option value="granite" selected>Granite</option>
-          <option value="mistral">Mistral</option>
-        </select>
-        <label for="message">Customer message</label>
-        <textarea id="message" name="message" maxlength="4000" rows="3" required
-          placeholder="Describe the customer's issue..."></textarea>
-        <div class="form-footer">
-          <span>Each request is processed independently.</span>
-          <button id="submit" class="primary" type="submit">Generate response <span aria-hidden="true">→</span></button>
-        </div>
-        <p id="status" role="status" class="status"></p>
-      </form>
-    </section>
-    <footer>Flask · LangChain · IBM watsonx.ai</footer>
-  </main>
+    </header>
+    <main class="chat">
+      <div id="scrollArea" class="scroll-area">
+        <section id="welcome" class="welcome">
+          <div class="welcome-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.6 2 5.4 2 7 0"/></svg>
+          </div>
+          <h2>Welcome to AI Assistant</h2>
+          <p>Choose a model to start a conversation. I'm here to help with your questions and tasks.</p>
+        </section>
+        <section id="messages" class="messages" aria-label="Conversation" aria-live="polite"></section>
+      </div>
+      <div class="composer-wrap">
+        {% if demo_mode %}<p class="demo-label">Demo mode · Local sample responses</p>{% endif %}
+        <form id="chatForm" class="composer">
+          <label class="sr-only" for="messageInput">Message</label>
+          <textarea id="messageInput" maxlength="4000" rows="2" placeholder="Type your message..."></textarea>
+          <div class="composer-actions">
+            <div class="model-picker">
+              <label for="modelSelect">Model</label>
+              <select id="modelSelect">
+                <option value="llama">Llama</option>
+                <option value="granite">Granite</option>
+                <option value="mistral">Mistral</option>
+              </select>
+            </div>
+            <button id="send" class="send" type="submit" disabled aria-label="Send message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
+            </button>
+          </div>
+        </form>
+        <p id="status" class="status" role="status"></p>
+      </div>
+    </main>
+  </div>
   <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </body>
 </html>

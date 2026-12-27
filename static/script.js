@@ -1,70 +1,108 @@
-const form = document.querySelector("#requestForm");
-const message = document.querySelector("#message");
-const model = document.querySelector("#model");
-const results = document.querySelector("#results");
+const form = document.querySelector("#chatForm");
+const input = document.querySelector("#messageInput");
+const model = document.querySelector("#modelSelect");
+const messages = document.querySelector("#messages");
+const welcome = document.querySelector("#welcome");
+const scrollArea = document.querySelector("#scrollArea");
+const send = document.querySelector("#send");
+const clear = document.querySelector("#clear");
 const status = document.querySelector("#status");
-const submit = document.querySelector("#submit");
-const empty = document.querySelector("#empty");
+let history = [];
+let busy = false;
 
-document.querySelector("#example").addEventListener("click", () => {
-  message.value = "My order was supposed to arrive yesterday. Can you help me track it?";
-  message.focus();
-});
-
-document.querySelector("#clear").addEventListener("click", () => {
-  results.replaceChildren(empty);
-  status.textContent = "";
-});
-
-function addField(parent, label, value) {
-  const field = document.createElement("div");
-  field.className = "field";
-  const title = document.createElement("strong");
-  title.textContent = label;
-  const content = document.createElement("span");
-  content.textContent = String(value);
-  field.append(title, content);
-  parent.append(field);
+function updateControls() {
+  send.disabled = busy || !input.value.trim();
+  clear.disabled = busy || !messages.childElementCount;
+  model.disabled = busy;
 }
+
+function scrollToLatest() {
+  scrollArea.scrollTop = scrollArea.scrollHeight;
+}
+
+function addTurn(role, text, modelName, duration) {
+  const turn = document.createElement("article");
+  turn.className = "turn " + role;
+  const label = document.createElement("div");
+  label.className = "turn-label";
+  const avatar = document.createElement("span");
+  avatar.className = "avatar";
+  avatar.textContent = role === "user" ? "Y" : "☺";
+  const name = document.createElement("span");
+  name.textContent = role === "user" ? "You" : "AI Assistant";
+  if (role === "user") label.append(name, avatar);
+  else label.append(avatar, name);
+  if (modelName) {
+    const tag = document.createElement("span");
+    tag.className = "model-tag";
+    tag.textContent = modelName;
+    label.append(tag);
+  }
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  const time = document.createElement("span");
+  time.className = "turn-time";
+  time.textContent = new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+  if (duration !== undefined) time.textContent += " · " + duration + "s";
+  turn.append(label, bubble, time);
+  messages.append(turn);
+  welcome.hidden = true;
+  scrollToLatest();
+  return turn;
+}
+
+input.addEventListener("input", updateControls);
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    if (!send.disabled) form.requestSubmit();
+  }
+});
+clear.addEventListener("click", () => {
+  if (busy) return;
+  history = [];
+  messages.replaceChildren();
+  welcome.hidden = false;
+  status.textContent = "";
+  updateControls();
+  input.focus();
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const text = message.value.trim();
-  if (!text || submit.disabled) return;
+  const text = input.value.trim();
+  if (!text || busy) return;
   const selected = model.value;
-  submit.disabled = true;
-  status.textContent = "Generating response…";
+  const label = model.options[model.selectedIndex].text;
+  busy = true;
+  input.value = "";
+  status.textContent = "";
+  const userTurn = addTurn("user", text);
+  const pending = addTurn("assistant", "Thinking…", label);
+  updateControls();
   try {
     const response = await fetch("/generate", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({message: text, model: selected}),
+      body: JSON.stringify({message: text, model: selected, history: history.slice(-12)}),
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Request failed.");
-    empty.remove();
-    const card = document.createElement("article");
-    card.className = "result";
-    const question = document.createElement("div");
-    question.className = "request-text";
-    question.textContent = text;
-    const body = document.createElement("div");
-    body.className = "result-body";
-    const meta = document.createElement("div");
-    meta.className = "result-meta";
-    meta.textContent = data.model.toUpperCase() + " · " + data.duration + "s";
-    body.append(meta);
-    addField(body, "Summary", data.summary);
-    addField(body, "Sentiment", data.sentiment + " / 100");
-    addField(body, "Suggested reply", data.response);
-    addField(body, "Next step", data.next_step);
-    card.append(question, body);
-    results.append(card);
-    message.value = "";
-    status.textContent = "";
+    pending.remove();
+    addTurn("assistant", data.response, label, data.duration);
+    history.push({role: "user", content: text}, {role: "assistant", content: data.response.slice(0, 4000)});
+    history = history.slice(-12);
   } catch (error) {
+    pending.remove();
+    userTurn.remove();
+    input.value = text;
+    if (!messages.childElementCount) welcome.hidden = false;
     status.textContent = error.message || "Could not reach the server.";
   } finally {
-    submit.disabled = false;
+    busy = false;
+    updateControls();
+    input.focus();
   }
 });
+updateControls();
